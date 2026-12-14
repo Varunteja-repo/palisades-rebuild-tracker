@@ -6,6 +6,8 @@ The Mayor's office says Palisades rebuild permits are approved "nearly three tim
 
 **Live dashboard:** https://varunteja-repo.github.io/palisades-rebuild-tracker/ (GitHub Pages, built from `docs/`)
 
+**Sources and methods (PDF):** [`docs/sources.pdf`](docs/sources.pdf), the data sources, selection rules and credits behind the dashboard and the project video.
+
 ## What the data says
 
 Data as of 2026-12-05. The weekly run rewrites [`reports/findings.md`](reports/findings.md) with the current numbers.
