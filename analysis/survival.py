@@ -63,6 +63,7 @@ def describe(name, d):
         "applications": int(len(d)),
         "issued": int(d.is_issued.sum()),
         "median_days": km_median(sf),
+        "median_days_issued_only": float(d[d.is_issued].days_observed.median()) if d.is_issued.any() else None,
         "pct_issued_90d": round(100 * (1 - float(surv_at(sf, 90))), 1),
         "pct_issued_180d": round(100 * (1 - float(surv_at(sf, 180))), 1),
         "curve": [[int(t), round(100 * (1 - float(s)), 2)] for t, s in zip(CURVE_DAYS, surv_at(sf, CURVE_DAYS))],
@@ -138,7 +139,8 @@ def main() -> int:
     out = {"as_of_date": as_of.date().isoformat(), "groups": [describe(g, d) for g, d in groups.items()]}
     med = {g["name"]: g["median_days"] for g in out["groups"]}
 
-    # Headline: is the rebuild ~3x faster than typical pre-fire single-family homes (the Mayor's claim)?
+    # Ratio of Kaplan-Meier medians. Old applications that were never closed stay "at risk", so this is the high end;
+    # the 180-day share in describe() is the fairer headline.
     lr = sm.duration.survdiff(pd.concat([reb, pre]).days_observed, pd.concat([reb, pre]).is_issued.astype(int),
                               np.r_[np.ones(len(reb)), np.zeros(len(pre))])
     out["headline"] = {
@@ -201,6 +203,9 @@ def write_findings(o):
     reb_hr = next(r for r in o["cox_rebuild_vs_prefire"] if r["term"] == "rebuild")
     post_hr = next(r for r in o["cox_rebuild_vs_postfire"] if r["term"] == "rebuild")
     g180 = {g["name"]: g["pct_issued_180d"] for g in o["groups"]}
+    gi = {g["name"]: g["median_days_issued_only"] for g in o["groups"]}
+    pre_g = next(g for g in o["groups"] if g["name"] == PREFIRE)
+    never_pre = 100 * (1 - pre_g["issued"] / pre_g["applications"])
     eo1 = next((r for r in o["cox_tracks"] if "EO1" in r["term"]), None)
     lines = [
         f"# Findings (data as of {o['as_of_date']})", "",
@@ -211,15 +216,22 @@ def write_findings(o):
           if g["median_days"] is not None else
           f"| {g['name']} | {g['applications']:,} | {g['issued']:,} | not reached yet | {g['pct_issued_90d']}% | {g['pct_issued_180d']}% |"
           for g in o["groups"]], "",
-        f"- **Speed-up vs typical pre-fire homes:** {h['speedup_vs_prefire']}x "
+        f"- **Within 180 days:** {g180[REBUILD]}% of rebuild applications had a permit, against {g180[PREFIRE]}% of homes "
+        f"filed before the fire and {g180[POSTFIRE]}% of other homes filed since. Same window for every group, so this is "
+        f"the fairest comparison.",
+        f"- **Issued permits only:** median {gi[REBUILD]:.0f} vs {gi[PREFIRE]:.0f} days, "
+        f"{gi[PREFIRE] / gi[REBUILD]:.1f}x faster.",
+        f"- **Until half of all applications had a permit (Kaplan-Meier median):** {h['rebuild_median_days']:.0f} vs "
+        f"{h['prefire_median_days']:.0f} days, {h['speedup_vs_prefire']}x "
         f"(95% bootstrap interval {h['speedup_vs_prefire_ci95'][0]:.2f}x to {h['speedup_vs_prefire_ci95'][1]:.2f}x; "
-        f"log-rank {'p < 0.0001' if h['logrank_p'] < 1e-4 else f'p = {h["logrank_p"]:.4f}'}).",
+        f"log-rank {'p < 0.0001' if h['logrank_p'] < 1e-4 else f'p = {h["logrank_p"]:.4f}'}). "
+        f"Treat this as the high end: {never_pre:.0f}% of pre-fire applications never got a permit, and old "
+        f"applications that were never closed count as still waiting.",
         f"- **Adjusted for project value and review track (Cox model):** on any given day of the wait, a rebuild "
         f"application is {reb_hr['hazard_ratio']:.2f}x as likely to get its permit as a comparable pre-fire application "
         f"(95% CI {reb_hr['ci_low']:.2f} to {reb_hr['ci_high']:.2f}), and {post_hr['hazard_ratio']:.2f}x as likely as other LA "
-        f"homes filed since the fire (95% CI {post_hr['ci_low']:.2f} to {post_hr['ci_high']:.2f}). The rest of the city did "
-        f"not speed up: {g180[PREFIRE]}% of pre-fire and {g180[POSTFIRE]}% of post-fire home applications had a permit "
-        f"within 180 days, against {g180[REBUILD]}% of rebuilds.",
+        f"homes filed since the fire (95% CI {post_hr['ci_low']:.2f} to {post_hr['ci_high']:.2f}). Never-closed old "
+        f"applications push these ratios up too.",
     ]
     if eo1:
         faster = "faster" if eo1["hazard_ratio"] > 1 else "slower"

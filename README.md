@@ -12,9 +12,10 @@ The Mayor's office says Palisades rebuild permits are approved "nearly three tim
 
 Data as of 2026-12-05. The weekly run rewrites [`reports/findings.md`](reports/findings.md) with the current numbers.
 
-- **The gap is 4.7×, not 3×.** A rebuild application's median wait for a permit is 122 days. A typical LA home filed in 2022–24 waited 572 days: 4.69× longer (95% bootstrap interval 4.23–5.18).
-- **"About three times" comes from counting only finished cases.** Among permits already issued, the medians are 102 vs 293 days, or 2.9×. That method drops the slowest applications, the ones still waiting. A Kaplan-Meier survival estimate counts them as "not yet issued".
-- **The rest of the city did not speed up.** Within 180 days, 69% of rebuilds had a permit, against 19% of homes filed before the fire and 18% filed since. A Cox model that controls for project value and review track puts rebuilds at 4.8× the daily permit rate of pre-fire homes and 4.0× that of other homes filed since the fire.
+- **Within six months, 69% of rebuild applications had a permit.** For other new single-family homes it was 19% of those filed in 2022–24 and 18.5% of those filed since the fire. This is the fairest comparison: it uses the same window for every group, and a Kaplan-Meier estimate counts applications still in review as "not yet issued".
+- **Counting only issued permits, the Mayor's figure holds.** The medians are 102 vs 293 days, or 2.9×, close to "nearly three times faster".
+- **Counting every application, the gap reads wider, but treat it as the high end.** Half of rebuild applications had a permit after 122 days; for 2022–24 applications it took 572 days, 4.7× longer (95% bootstrap interval 4.23–5.18). About a third of the 2022–24 applications never got a permit, and many look abandoned rather than waiting (see Limits).
+- **The rest of the city did not speed up.** Homes filed since the fire are no faster than before it at six months. A Cox model that controls for project value and review track puts rebuilds at 4.8× the daily permit rate of pre-fire homes and 4.0× that of other homes filed since the fire.
 - **The EO1 label is not what makes it fast.** Like-for-like rebuilds under Emergency Executive Order 1 had a hazard ratio of 0.80 (0.68–0.94) against rebuilds not eligible for an order, so they were slightly *slower*. The speed comes from the rebuild program as a whole.
 - **Forecast:** of 487 applications still waiting, about 187 (90% interval 170–203) should get permits in the next 90 days. Backtested on 7 past dates, the mean absolute error is 11%, and the actual count landed inside the interval 3 of 7 times. It ran high on all 7, because it assumes waiting applications never withdraw.
 - **Data issue found:** 56 "rebuild" applications sit at a placeholder address, `1 STANDARD PLAN WAY`. They are Standard Plan program templates, not homes, and none has been issued. Leaving them in made rebuilds look slower and inflated the forecast. The model now excludes them and reports them as a data-quality check.
@@ -90,6 +91,7 @@ Run on every refresh and shown on the dashboard: duplicate permit numbers in eac
 
 - The clock runs from submission to issue. That is not exactly "approval", which the city may measure differently.
 - Withdrawn applications are censored when they left; they never count as issued. The forecast assumes no waiting application withdraws, so it leans high.
+- About 36% of the 2022–24 comparison applications never got a permit, and none of them is marked withdrawn: most have sat in plan check for over two years. Many are probably abandoned files the city never closed. They count as still waiting, which pushes up the full-follow-up median (572 days), the 4.7× ratio and the Cox hazard ratios. The six-month share is the least affected measure.
 - Rebuild status and emergency-order tracks come from the free-text work description, so a mislabelled description lands in the wrong group.
 - The pre-fire comparison includes every new single-family home citywide, including small-lot and SB 9 projects, which can be more complex than a rebuild.
 - The proportional-hazards assumption of the Cox models was not formally tested.

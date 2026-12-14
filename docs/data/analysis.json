@@ -6,6 +6,7 @@
    "applications": 1900,
    "issued": 1413,
    "median_days": 122.0,
+   "median_days_issued_only": 102.0,
    "pct_issued_90d": 33.2,
    "pct_issued_180d": 69.4,
    "curve": [
@@ -428,6 +429,7 @@
    "applications": 3097,
    "issued": 1993,
    "median_days": 572.0,
+   "median_days_issued_only": 293.0,
    "pct_issued_90d": 4.3,
    "pct_issued_180d": 19.1,
    "curve": [
@@ -850,6 +852,7 @@
    "applications": 2301,
    "issued": 590,
    "median_days": null,
+   "median_days_issued_only": 146.0,
    "pct_issued_90d": 5.5,
    "pct_issued_180d": 18.5,
    "curve": [
@@ -1347,6 +1350,7 @@
    "applications": 853,
    "issued": 608,
    "median_days": 144.0,
+   "median_days_issued_only": 113.0,
    "pct_issued_90d": 24.3,
    "pct_issued_180d": 64.8,
    "curve": [
@@ -1769,6 +1773,7 @@
    "applications": 277,
    "issued": 177,
    "median_days": 147.0,
+   "median_days_issued_only": 111.0,
    "pct_issued_90d": 25.3,
    "pct_issued_180d": 61.5,
    "curve": [
@@ -2191,6 +2196,7 @@
    "applications": 266,
    "issued": 183,
    "median_days": 112.0,
+   "median_days_issued_only": 87.0,
    "pct_issued_90d": 39.8,
    "pct_issued_180d": 71.2,
    "curve": [

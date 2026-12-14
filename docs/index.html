@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Palisades rebuild permits</title>
-<meta name="claude:search" content="A data dashboard testing how fast Los Angeles issues building permits to rebuild homes lost in the 2025 Palisades Fire. It shows a dot map of applications, survival curves of days to permit, a hazard-ratio model, the permit pipeline, a 90-day forecast with backtest, and data-quality checks. Newspaper-style layout in white, ink and deep teal.">
+<meta name="description" content="A data dashboard testing how fast Los Angeles issues building permits to rebuild homes lost in the 2025 Palisades Fire: survival curves of days to permit, a dot map of applications, hazard-ratio models, the permit pipeline, a 90-day forecast and data-quality checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -35,8 +35,8 @@ ul{padding-left:1.2em}li{max-width:68ch}
 
 <section class="band"><div class="wrap hero">
  <div>
-  <h1>Palisades rebuild permits are issued <span id="speed">4.6×</span> faster than typical LA homes before the fire</h1>
-  <p>The Mayor's office says rebuild permits are approved "nearly three times faster". That is what you get by counting only permits already issued. Counting the applications still waiting too (a survival analysis), the gap is wider.</p>
+  <h1><span id="r180">69%</span> of Palisades rebuild applications had a permit within six months, against <span id="o180">19%</span> of other new LA homes</h1>
+  <p>The Mayor's office says rebuild permits are approved "nearly three times faster". Counting only permits already issued, the data agrees: <span id="naivex">2.9×</span>. The six-month share is the fairer test: it uses the same window for every group, and it holds against homes filed since the fire too (<span id="p180">18.5%</span>).</p>
   <svg id="km" role="img" aria-label="Percent of applications with a permit, by days since submission"></svg>
   <p class="mute">Share of new single-family home applications with a permit issued, by days since they were filed. Applications still waiting count as "not yet" (Kaplan-Meier, right-censored). Data as of <span id="asof"></span>.</p>
  </div>
@@ -51,10 +51,10 @@ ul{padding-left:1.2em}li{max-width:68ch}
 
 <section class="band"><div class="wrap grid2">
  <div>
-  <h2>Counting only issued permits hides the wait</h2>
+  <h2>Two ways to measure the median wait</h2>
   <p>Median days from filing to permit, two ways.</p>
   <div id="naive"></div>
-  <p class="mute">Issued-only medians drop the slowest cases: applications that are still waiting. That is why the simple figure lands near "three times".</p>
+  <p class="mute">Issued-only medians leave out applications that never got a permit. The half-of-all measure keeps them, but <span id="never">36%</span> of 2022-24 applications never got one; many have sat in plan check for years and are probably abandoned but never closed. They count as still waiting, which pushes the 2022-24 median up. Read the second figure as the high end, and the six-month share as the fairer test.</p>
  </div>
  <div>
   <h2>The speed comes from the rebuild program, not the EO1 label</h2>
@@ -141,13 +141,19 @@ const rows=(items,max)=>items.map(r=>`<div class="row"><span>${esc(r.label)}</sp
 Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild_monthly','mart_data_quality','mart_rebuild_map'].map(get)).then(([a,gs,fun,mo,dq,mp])=>{
  const h=a.headline,g=Object.fromEntries(a.groups.map(x=>[x.name,x]));
  const reb=g['Palisades rebuild (2025+)'],pre=g['Citywide before the fire (2022-24)'],post=g['Citywide since the fire (2025+)'];
- $('speed').textContent=h.speedup_vs_prefire.toFixed(1)+'×';
+ const gsum=Object.fromEntries(gs.map(x=>[x.comparison_group,x]));
+ const ni=gsum['Palisades rebuild (2025+)'].median_days_issued_only,np=gsum['Citywide before the fire (2022-24)'].median_days_issued_only;
+ $('r180').textContent=Math.round(reb.pct_issued_180d)+'%';
+ $('o180').textContent=Math.round(pre.pct_issued_180d)+'%';
+ $('p180').textContent=post.pct_issued_180d+'%';
+ $('naivex').textContent=(np/ni).toFixed(1)+'×';
+ $('never').textContent=Math.round(100-gsum['Citywide before the fire (2022-24)'].pct_issued)+'%';
  $('asof').textContent=a.as_of_date;
  $('figs').innerHTML=[
-  [reb.median_days+' days','median wait for a rebuild permit ('+fmt(reb.applications)+' applications)'],
-  [pre.median_days+' days','median for a typical LA home filed 2022-24'],
-  [h.speedup_vs_prefire.toFixed(2)+'×','faster; 95% bootstrap interval '+h.speedup_vs_prefire_ci95.map(v=>v.toFixed(2)).join(' to ')],
-  [reb.pct_issued_180d+'%','of rebuilds had a permit within 180 days, against '+pre.pct_issued_180d+'% before the fire and '+post.pct_issued_180d+'% citywide since']
+  [reb.pct_issued_180d+'%','of rebuild applications had a permit within 180 days ('+fmt(reb.applications)+' applications)'],
+  [pre.pct_issued_180d+'%','of LA homes filed 2022-24 did, and '+post.pct_issued_180d+'% of those filed since the fire'],
+  [(np/ni).toFixed(1)+'×','faster counting issued permits only ('+ni+' vs '+np+' median days), close to the Mayor\'s figure'],
+  [h.speedup_vs_prefire.toFixed(1)+'×','until half of all applications had a permit ('+reb.median_days+' vs '+pre.median_days+' days); the high end, see below']
  ].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
 
  line($('km'),[
@@ -156,11 +162,9 @@ Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild
   {name:'LA homes since fire',c:'var(--amber)',pts:post.curve,dash:1,dy:14}
  ],{xmax:720,ymax:100,yt:[0,25,50,75,100],yf:t=>t+'%',xt:[0,90,180,360,540,720],xf:t=>t+'d',h:340,r:150});
 
- const gsum=Object.fromEntries(gs.map(x=>[x.comparison_group,x]));
- const ni=gsum['Palisades rebuild (2025+)'].median_days_issued_only,np=gsum['Citywide before the fire (2022-24)'].median_days_issued_only;
  $('naive').innerHTML='<p><b>Issued permits only: '+(np/ni).toFixed(1)+'× faster</b></p>'+rows([
   {label:'Rebuilds',v:ni,text:ni+' days'},{label:'LA homes 2022-24',v:np,text:np+' days',alt:1}],pre.median_days)
-  +'<p><b>All applications, waiting ones included: '+h.speedup_vs_prefire.toFixed(1)+'× faster</b></p>'+rows([
+  +'<p><b>Until half of all applications had a permit: '+h.speedup_vs_prefire.toFixed(1)+'× faster</b></p>'+rows([
   {label:'Rebuilds',v:reb.median_days,text:reb.median_days+' days'},{label:'LA homes 2022-24',v:pre.median_days,text:pre.median_days+' days',alt:1}],pre.median_days);
 
  const term=(list,k)=>list.find(t=>t.term.includes(k));
