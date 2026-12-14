@@ -36,7 +36,7 @@ ul{padding-left:1.2em}li{max-width:68ch}
 <section class="band"><div class="wrap hero">
  <div>
   <h1><span id="r180">69%</span> of Palisades rebuild applications had a permit within six months, against <span id="o180">19%</span> of other new LA homes</h1>
-  <p>The Mayor's office says rebuild permits are approved "nearly three times faster". Counting only permits already issued, the data agrees: <span id="naivex">2.9×</span>. The six-month share is the fairer test: it uses the same window for every group, and it holds against homes filed since the fire too (<span id="p180">18.5%</span>).</p>
+  <p>In 2025, Mayor Karen Bass's office said rebuild permits were being approved "nearly three times faster". Counting only permits already issued, the data agrees: <span id="naivex">2.9×</span>. The six-month share is the fairer test: it uses the same window for every group, and it holds against homes filed since the fire too (<span id="p180">18.5%</span>).</p>
   <svg id="km" role="img" aria-label="Percent of applications with a permit, by days since submission"></svg>
   <p class="mute">Share of new single-family home applications with a permit issued, by days since they were filed. Applications still waiting count as "not yet" (Kaplan-Meier, right-censored). Data as of <span id="asof"></span>.</p>
  </div>
@@ -112,7 +112,7 @@ ul{padding-left:1.2em}li{max-width:68ch}
    <li>Rebuild and EO track labels come from the free-text work description.</li>
    <li>The proportional-hazards assumption was not formally tested.</li>
   </ul>
-  <p class="mute">Sources: <a href="https://data.lacity.org/d/gwh9-jnip">LADBS permits submitted</a>, <a href="https://data.lacity.org/d/pi9x-tg5x">LADBS permits issued</a>, <a href="https://mayor.lacity.gov/news/mayor-bass-issues-new-executive-actions-further-streamline-palisades-rebuilding">Mayor's office release</a>, <a href="https://planning.lacity.gov/odocument/e36a2c30-8689-46b7-840c-9de3619b4a50/Palisades_Rebuild_FAQs.pdf">Planning rebuild FAQ</a>.</p>
+  <p class="mute">Sources: <a href="https://data.lacity.org/d/gwh9-jnip">LADBS permits submitted</a>, <a href="https://data.lacity.org/d/pi9x-tg5x">LADBS permits issued</a>, <a href="https://web.archive.org/web/20251210120048/https://mayor.lacity.gov/news/mayor-bass-announces-first-approvals-under-new-standard-plan-pilot-program-further-expedite">Mayor Bass's office release (archived)</a>, <a href="https://planning.lacity.gov/odocument/e36a2c30-8689-46b7-840c-9de3619b4a50/Palisades_Rebuild_FAQs.pdf">Planning rebuild FAQ</a>.</p>
  </div>
 </div></section>
 
@@ -152,7 +152,7 @@ Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild
  $('figs').innerHTML=[
   [reb.pct_issued_180d+'%','of rebuild applications had a permit within 180 days ('+fmt(reb.applications)+' applications)'],
   [pre.pct_issued_180d+'%','of LA homes filed 2022-24 did, and '+post.pct_issued_180d+'% of those filed since the fire'],
-  [(np/ni).toFixed(1)+'×','faster counting issued permits only ('+ni+' vs '+np+' median days), close to the Mayor\'s figure'],
+  [(np/ni).toFixed(1)+'×','faster counting issued permits only ('+ni+' vs '+np+' median days), close to Mayor Bass\'s figure'],
   [h.speedup_vs_prefire.toFixed(1)+'×','until half of all applications had a permit ('+reb.median_days+' vs '+pre.median_days+' days); the high end, see below']
  ].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
 

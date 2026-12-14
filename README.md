@@ -2,7 +2,7 @@
 
 How fast is Los Angeles really issuing permits to rebuild homes lost in the January 2025 Palisades Fire?
 
-The Mayor's office says Palisades rebuild permits are approved "nearly three times faster" than typical single-family homes before the fire. This project rebuilds that comparison from the city's own open data. Every week it refreshes about 500,000 permit records, tests them, models the wait with survival analysis, and publishes a dashboard.
+In 2025, Mayor Karen Bass's office said Palisades rebuild permits were being approved "nearly three times faster" than typical single-family homes before the fire. This project rebuilds that comparison from the city's own open data. Every week it refreshes about 500,000 permit records, tests them, models the wait with survival analysis, and publishes a dashboard.
 
 **Live dashboard:** https://varunteja-repo.github.io/palisades-rebuild-tracker/ (GitHub Pages, built from `docs/`)
 
@@ -13,7 +13,7 @@ The Mayor's office says Palisades rebuild permits are approved "nearly three tim
 Data as of 2026-12-05. The weekly run rewrites [`reports/findings.md`](reports/findings.md) with the current numbers.
 
 - **Within six months, 69% of rebuild applications had a permit.** For other new single-family homes it was 19% of those filed in 2022–24 and 18.5% of those filed since the fire. This is the fairest comparison: it uses the same window for every group, and a Kaplan-Meier estimate counts applications still in review as "not yet issued".
-- **Counting only issued permits, the Mayor's figure holds.** The medians are 102 vs 293 days, or 2.9×, close to "nearly three times faster".
+- **Counting only issued permits, Mayor Bass's figure holds.** The medians are 102 vs 293 days, or 2.9×, close to "nearly three times faster".
 - **Counting every application, the gap reads wider, but treat it as the high end.** Half of rebuild applications had a permit after 122 days; for 2022–24 applications it took 572 days, 4.7× longer (95% bootstrap interval 4.23–5.18). About a third of the 2022–24 applications never got a permit, and many look abandoned rather than waiting (see Limits).
 - **The rest of the city did not speed up.** Homes filed since the fire are no faster than before it at six months. A Cox model that controls for project value and review track puts rebuilds at 4.8× the daily permit rate of pre-fire homes and 4.0× that of other homes filed since the fire.
 - **The EO1 label is not what makes it fast.** Like-for-like rebuilds under Emergency Executive Order 1 had a hazard ratio of 0.80 (0.68–0.94) against rebuilds not eligible for an order, so they were slightly *slower*. The speed comes from the rebuild program as a whole.
@@ -99,6 +99,7 @@ Run on every refresh and shown on the dashboard: duplicate permit numbers in eac
 ## Sources
 
 - City of Los Angeles open data: [LADBS permits submitted](https://data.lacity.org/d/gwh9-jnip), [LADBS permits issued](https://data.lacity.org/d/pi9x-tg5x)
-- [Mayor Bass's executive actions to streamline Palisades rebuilding](https://mayor.lacity.gov/news/mayor-bass-issues-new-executive-actions-further-streamline-palisades-rebuilding)
+- [Mayor Bass's office, November 2025: rebuild permits approved "nearly three times faster"](https://web.archive.org/web/20251210120048/https://mayor.lacity.gov/news/mayor-bass-announces-first-approvals-under-new-standard-plan-pilot-program-further-expedite) (archived copy; the original page is no longer on the Mayor's site)
+- [Mayor Bass's executive actions to streamline Palisades rebuilding](https://web.archive.org/web/20251210112544/https://mayor.lacity.gov/news/mayor-bass-issues-new-executive-actions-further-streamline-palisades-rebuilding) (archived copy)
 - [LA City Planning: Palisades rebuild FAQ](https://planning.lacity.gov/odocument/e36a2c30-8689-46b7-840c-9de3619b4a50/Palisades_Rebuild_FAQs.pdf)
 - [Emergency Executive Order 1 implementation guidelines](https://planning.lacity.gov/odocument/a63c5fc2-1a24-4d9c-b86b-04abeb26882d/EO_1_Implementation_Guidelines.pdf)
