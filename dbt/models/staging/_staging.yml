@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: stg_permits_submitted
+    description: Typed, de-duplicated permit applications submitted since 2020.
+    columns:
+      - name: permit_nbr
+        data_tests: [unique, not_null]
+  - name: stg_permits_issued
+    description: Typed, de-duplicated permits issued since 2020.
+    columns:
+      - name: permit_nbr
+        data_tests: [unique, not_null]

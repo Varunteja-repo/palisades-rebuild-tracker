@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: fct_permits
+    description: One row per LADBS permit (2020 to present), both extracts joined, classified and flagged.
+    columns:
+      - name: permit_nbr
+        description: LADBS permit number (natural key).
+        data_tests: [unique, not_null]
+      - name: submitted_date
+        data_tests: [not_null]
+      - name: funnel_stage
+        description: Pipeline stage derived from the LADBS status. A new, unmapped status fails this test on purpose.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['1 In plan check', '2 Corrections requested', '3 Approved, not yet issued',
+                         '4 Issued (building)', '5 Final inspection', '6 Complete', '7 Expired or withdrawn',
+                         '8 Status unknown']
+      - name: rebuild_track
+        description: Emergency Executive Order track parsed from the work description (rebuild permits only).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['EO1 like-for-like', 'EO8 zoning-compliant', 'Not EO-eligible', 'Not stated']
+      - name: comparison_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Palisades rebuild (2025+)', 'Citywide before the fire (2022-24)', 'Citywide since the fire (2025+)']
+      - name: lat
+        description: Latitude, NULL when the geocode falls outside the City of LA bounding box.
+
+  - name: mart_rebuild_monthly
+    description: Monthly flow of Palisades rebuild home applications and permits, with running totals.
+    columns:
+      - name: month
+        data_tests: [unique, not_null]
+      - name: open_pipeline
+        description: Applications submitted minus issued minus withdrawn, cumulative.
+
+  - name: mart_rebuild_funnel
+    description: Count of rebuild home applications at each pipeline stage, by emergency-order track.
+
+  - name: mart_rebuild_map
+    description: Rebuild home applications with coordinates, for the dashboard map. No street addresses.
+    columns:
+      - name: permit_nbr
+        data_tests: [unique, not_null]
+
+  - name: mart_group_summary
+    description: Descriptive time-to-issue stats per comparison group (issued permits only).
+    columns:
+      - name: comparison_group
+        data_tests: [unique, not_null]
+
+  - name: mart_data_quality
+    description: Data-quality scorecard; one row per check.

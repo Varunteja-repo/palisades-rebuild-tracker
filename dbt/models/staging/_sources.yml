@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: ladbs
+    description: Raw LADBS permit extracts written by pipeline/extract.py (all columns as text).
+    meta:
+      external_location: "../data/raw/permits_{name}.parquet"
+    tables:
+      - name: submitted
+        description: Building Permits Submitted from 2020 to Present (data.lacity.org gwh9-jnip)
+      - name: issued
+        description: Building Permits Issued from 2020 to Present (data.lacity.org pi9x-tg5x)

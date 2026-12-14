@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palisades rebuild permits</title>
+<meta name="claude:search" content="A data dashboard testing how fast Los Angeles issues building permits to rebuild homes lost in the 2025 Palisades Fire. It shows a dot map of applications, survival curves of days to permit, a hazard-ratio model, the permit pipeline, a 90-day forecast with backtest, and data-quality checks. Newspaper-style layout in white, ink and deep teal.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8ecec);--mute:light-dark(#5b6168,#9aa5a8);--rule:light-dark(#d9dcdf,#2a3436);--teal:light-dark(#0b5d63,#4fb3ba);--amber:light-dark(#a35f00,#e0a040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px);border-top:1px solid var(--rule)}
+.band:first-child{border:0}
+.wrap{max-width:1240px;margin:auto}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}
+p{max-width:68ch}
+.mute{color:var(--mute);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:40px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:40px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.figs div{border-top:1px solid var(--rule);padding:12px 0}
+.figs b{display:block;font:400 clamp(28px,4vw,40px)/1.1 "Libre Caslon Text",Georgia,serif;color:var(--teal)}
+svg{width:100%;display:block}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,7em);gap:12px;align-items:center;padding:6px 0;font-size:15px}
+.row span:last-child{font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--teal)}.bar.alt{background:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule)}th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+a{color:var(--teal)}
+ul{padding-left:1.2em}li{max-width:68ch}
+</style></head><body>
+
+<section class="band"><div class="wrap hero">
+ <div>
+  <h1>Palisades rebuild permits are issued <span id="speed">4.6×</span> faster than typical LA homes before the fire</h1>
+  <p>The Mayor's office says rebuild permits are approved "nearly three times faster". That is what you get by counting only permits already issued. Counting the applications still waiting too (a survival analysis), the gap is wider.</p>
+  <svg id="km" role="img" aria-label="Percent of applications with a permit, by days since submission"></svg>
+  <p class="mute">Share of new single-family home applications with a permit issued, by days since they were filed. Applications still waiting count as "not yet" (Kaplan-Meier, right-censored). Data as of <span id="asof"></span>.</p>
+ </div>
+ <div class="figs" id="figs"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2><span id="mapt">Most</span> Palisades rebuild applications have a permit</h2>
+ <svg id="map" role="img" aria-label="Dot map of rebuild applications in Pacific Palisades, coloured by permit status"></svg>
+ <p class="mute">Each dot is one application at its rounded location: teal has a permit, amber is still waiting. Hover for its stage. Locations come from the city's public permit records. <span id="mapn"></span></p>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>Counting only issued permits hides the wait</h2>
+  <p>Median days from filing to permit, two ways.</p>
+  <div id="naive"></div>
+  <p class="mute">Issued-only medians drop the slowest cases: applications that are still waiting. That is why the simple figure lands near "three times".</p>
+ </div>
+ <div>
+  <h2>The speed comes from the rebuild program, not the EO1 label</h2>
+  <p>Cox model hazard ratios: how much likelier an application is to get its permit on any given day. Above 1 is faster.</p>
+  <div id="cox"></div>
+  <p class="mute">Controls: log project value, plan-check track; the track model also controls for filing month. Log-rank test across tracks p = <span id="trp"></span>.</p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>Where every rebuild application stands</h2>
+  <div id="funnel"></div>
+ </div>
+ <div>
+  <h2>Filings keep coming; permits are catching up</h2>
+  <svg id="cum" role="img" aria-label="Cumulative rebuild applications and permits issued by month"></svg>
+  <p class="mute">Cumulative rebuild applications submitted and permits issued, by month.</p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>About <span id="f90">190</span> more permits expected in the next 90 days</h2>
+  <div class="figs" id="fc"></div>
+  <p class="mute">Each waiting application's chance of a permit, given how long it has already waited, from the rebuild curve. Range is a 90% interval. The model assumes no waiting application withdraws, so it leans high.</p>
+ </div>
+ <div>
+  <h2>Backtest: the forecast against what happened</h2>
+  <div class="scroll"><table><thead><tr><th>Forecast made on</th><th class="n">Predicted</th><th class="n">Range</th><th class="n">Actual</th></tr></thead><tbody id="bt"></tbody></table></div>
+  <p class="mute" id="btnote"></p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Data quality checks, run on every refresh</h2>
+ <div class="scroll"><table><thead><tr><th>Check</th><th class="n">Failing</th><th class="n">Rows</th><th class="n">%</th></tr></thead><tbody id="dq"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>How it is built</h2>
+  <ul>
+   <li>Python pulls two LADBS datasets from the City of LA open data portal (Socrata API) into Parquet.</li>
+   <li>dbt on DuckDB cleans, joins and classifies about 500,000 permits into staging, intermediate and mart models, with 27 tests.</li>
+   <li>statsmodels runs Kaplan-Meier curves, log-rank tests, Cox models, a bootstrap interval and the backtested forecast.</li>
+   <li>GitHub Actions refreshes it weekly; this page reads the exported JSON.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>Limits</h2>
+  <ul>
+   <li>The clock runs from submission to issue. It does not measure "approval" exactly.</li>
+   <li>Withdrawn applications count as never issued (censored when withdrawn).</li>
+   <li>Rebuild and EO track labels come from the free-text work description.</li>
+   <li>The proportional-hazards assumption was not formally tested.</li>
+  </ul>
+  <p class="mute">Sources: <a href="https://data.lacity.org/d/gwh9-jnip">LADBS permits submitted</a>, <a href="https://data.lacity.org/d/pi9x-tg5x">LADBS permits issued</a>, <a href="https://mayor.lacity.gov/news/mayor-bass-issues-new-executive-actions-further-streamline-palisades-rebuilding">Mayor's office release</a>, <a href="https://planning.lacity.gov/odocument/e36a2c30-8689-46b7-840c-9de3619b4a50/Palisades_Rebuild_FAQs.pdf">Planning rebuild FAQ</a>.</p>
+ </div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>n==null?'not reached':Number(n).toLocaleString('en-US');
+const $=id=>document.getElementById(id);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mon=m=>{const [y,mm]=m.split('-');return MON[mm-1]+' '+y};
+const get=f=>fetch('data/'+f+'.json').then(r=>r.json());
+
+function line(el,series,o){
+ const draw=()=>{
+  const W=el.clientWidth||600,H=o.h||320,L=48,R=o.r||130,T=12,B=30;
+  const x=v=>L+(W-L-R)*v/o.xmax,y=v=>T+(H-T-B)*(1-v/o.ymax);
+  let s=o.yt.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${esc(o.yf(t))}</text>`).join('');
+  s+=o.xt.map(t=>`<text x="${x(t)}" y="${H-8}" text-anchor="middle">${esc(o.xf(t))}</text>`).join('');
+  s+=series.map(d=>{const p=d.pts,e=p[p.length-1];
+   return `<polyline fill="none" stroke="${d.c}" stroke-width="2.5"${d.dash?' stroke-dasharray="6 4"':''} points="${p.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')}"/><text x="${x(e[0])+6}" y="${y(e[1])+4+(d.dy||0)}" style="fill:${d.c}">${esc(d.name)}</text>`}).join('');
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('height',H);el.innerHTML=s};
+ const ro=new ResizeObserver(draw);ro.observe(el);
+}
+const rows=(items,max)=>items.map(r=>`<div class="row"><span>${esc(r.label)}</span><div class="bar${r.alt?' alt':''}" style="width:${Math.max(1,100*r.v/max)}%"></div><span>${esc(r.text)}</span></div>`).join('');
+
+Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild_monthly','mart_data_quality','mart_rebuild_map'].map(get)).then(([a,gs,fun,mo,dq,mp])=>{
+ const h=a.headline,g=Object.fromEntries(a.groups.map(x=>[x.name,x]));
+ const reb=g['Palisades rebuild (2025+)'],pre=g['Citywide before the fire (2022-24)'],post=g['Citywide since the fire (2025+)'];
+ $('speed').textContent=h.speedup_vs_prefire.toFixed(1)+'×';
+ $('asof').textContent=a.as_of_date;
+ $('figs').innerHTML=[
+  [reb.median_days+' days','median wait for a rebuild permit ('+fmt(reb.applications)+' applications)'],
+  [pre.median_days+' days','median for a typical LA home filed 2022-24'],
+  [h.speedup_vs_prefire.toFixed(2)+'×','faster; 95% bootstrap interval '+h.speedup_vs_prefire_ci95.map(v=>v.toFixed(2)).join(' to ')],
+  [reb.pct_issued_180d+'%','of rebuilds had a permit within 180 days, against '+pre.pct_issued_180d+'% before the fire and '+post.pct_issued_180d+'% citywide since']
+ ].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
+
+ line($('km'),[
+  {name:'Rebuilds',c:'var(--teal)',pts:reb.curve},
+  {name:'LA homes 2022-24',c:'var(--ink)',pts:pre.curve},
+  {name:'LA homes since fire',c:'var(--amber)',pts:post.curve,dash:1,dy:14}
+ ],{xmax:720,ymax:100,yt:[0,25,50,75,100],yf:t=>t+'%',xt:[0,90,180,360,540,720],xf:t=>t+'d',h:340,r:150});
+
+ const gsum=Object.fromEntries(gs.map(x=>[x.comparison_group,x]));
+ const ni=gsum['Palisades rebuild (2025+)'].median_days_issued_only,np=gsum['Citywide before the fire (2022-24)'].median_days_issued_only;
+ $('naive').innerHTML='<p><b>Issued permits only: '+(np/ni).toFixed(1)+'× faster</b></p>'+rows([
+  {label:'Rebuilds',v:ni,text:ni+' days'},{label:'LA homes 2022-24',v:np,text:np+' days',alt:1}],pre.median_days)
+  +'<p><b>All applications, waiting ones included: '+h.speedup_vs_prefire.toFixed(1)+'× faster</b></p>'+rows([
+  {label:'Rebuilds',v:reb.median_days,text:reb.median_days+' days'},{label:'LA homes 2022-24',v:pre.median_days,text:pre.median_days+' days',alt:1}],pre.median_days);
+
+ const term=(list,k)=>list.find(t=>t.term.includes(k));
+ const hr=[
+  ['Rebuild vs LA homes 2022-24',term(a.cox_rebuild_vs_prefire,'rebuild')],
+  ['Rebuild vs LA homes since fire',term(a.cox_rebuild_vs_postfire,'rebuild')],
+  ['EO1 like-for-like vs rebuilds not eligible',term(a.cox_tracks,'EO1')],
+  ['EO8 zoning-compliant vs not eligible',term(a.cox_tracks,'EO8')]
+ ].map(([label,t])=>({label,v:t.hazard_ratio,alt:t.hazard_ratio<1,text:t.hazard_ratio.toFixed(2)+' ('+t.ci_low.toFixed(2)+'–'+t.ci_high.toFixed(2)+')'}));
+ $('cox').innerHTML=rows(hr,Math.max(5,...hr.map(r=>r.v)));
+ $('trp').textContent=a.tracks_logrank_p.toFixed(3);
+
+ const st={};fun.forEach(f=>st[f.funnel_stage]=(st[f.funnel_stage]||0)+f.permits);
+ const tot=Object.values(st).reduce((s,v)=>s+v,0);
+ $('funnel').innerHTML=rows(Object.keys(st).sort().map(k=>({label:k.replace(/^\d+ /,''),v:st[k],text:fmt(st[k])+' · '+Math.round(100*st[k]/tot)+'%'})),Math.max(...Object.values(st)));
+
+ const n=mo.length,top=Math.ceil(mo[n-1].cumulative_submitted/500)*500;
+ line($('cum'),[
+  {name:'Submitted',c:'var(--ink)',pts:mo.map((m,i)=>[i,m.cumulative_submitted])},
+  {name:'Issued',c:'var(--teal)',pts:mo.map((m,i)=>[i,m.cumulative_issued])}
+ ],{xmax:n-1,ymax:top,yt:[0,top/2,top],yf:fmt,xt:mo.map((m,i)=>i).filter(i=>i%6==0),xf:i=>mon(mo[i].month),r:90});
+
+ const f=a.forecast,h90=f.horizons.find(x=>x.days==90);
+ $('f90').textContent=Math.round(h90.expected);
+ $('fc').innerHTML=`<div><b>${fmt(f.waiting_applications)}</b>rebuild applications waiting today</div>`+f.horizons.map(x=>`<div><b>${Math.round(x.expected)}</b>expected permits in ${x.days} days (${Math.round(x.low)} to ${Math.round(x.high)})</div>`).join('');
+ const bt=f.backtest_90d;
+ $('bt').innerHTML=bt.map(b=>`<tr><td>${esc(b.cutoff)}</td><td class="n">${Math.round(b.predicted)}</td><td class="n">${Math.round(b.low)}–${Math.round(b.high)}</td><td class="n">${fmt(b.actual)}</td></tr>`).join('');
+ const mape=bt.reduce((s,b)=>s+Math.abs(b.predicted-b.actual)/b.actual,0)/bt.length*100,cov=bt.filter(b=>b.actual>=b.low&&b.actual<=b.high).length;
+ $('btnote').textContent=`Each row rebuilds the waiting list as it stood on that date and forecasts 90 days ahead. Mean absolute error ${mape.toFixed(1)}%; the actual count fell inside the range ${cov} of ${bt.length} times.`;
+
+ const pts=mp.filter(p=>p.lat>34.02&&p.lat<34.10&&p.lon>-118.62&&p.lon<-118.48);
+ $('mapt').textContent=fmt(mp.filter(p=>p.is_issued).length)+' of '+fmt(mp.length);
+ if(mp.length>pts.length)$('mapn').textContent=(mp.length-pts.length)+' outside the Palisades, or without a location, are not shown.';
+ const la=pts.map(p=>p.lat),lo=pts.map(p=>p.lon),y0=Math.min(...la),y1=Math.max(...la),x0=Math.min(...lo),x1=Math.max(...lo),k=Math.cos(34.05*Math.PI/180);
+ const map=$('map'),drawMap=()=>{
+  const W=map.clientWidth||600,pad=6,H=Math.min(Math.round(W*(y1-y0)/((x1-x0)*k)),560);
+  const sc=Math.min((W-2*pad)/((x1-x0)*k),(H-2*pad)/(y1-y0)),ox=(W-sc*(x1-x0)*k)/2,oy=(H-sc*(y1-y0))/2;
+  map.setAttribute('viewBox',`0 0 ${W} ${H}`);map.setAttribute('height',H);
+  map.innerHTML=pts.map(p=>`<circle cx="${(ox+sc*(p.lon-x0)*k).toFixed(1)}" cy="${(H-oy-sc*(p.lat-y0)).toFixed(1)}" r="${W>700?3:2.2}" fill="${p.is_issued?'var(--teal)':'var(--amber)'}"><title>${esc(p.funnel_stage.replace(/^\d+ /,''))}, ${esc(p.days_observed)} days</title></circle>`).join('')};
+ const mro=new ResizeObserver(drawMap);mro.observe(map);
+
+ $('dq').innerHTML=dq.map(d=>`<tr><td>${esc(d.check_name)}</td><td class="n">${fmt(d.failing)}</td><td class="n">${fmt(d.total)}</td><td class="n">${esc(d.pct_failing)}</td></tr>`).join('');
+}).catch(e=>{document.body.insertAdjacentHTML('afterbegin','<p class="band">Could not load data/*.json. Serve this folder over HTTP (make serve).</p>');console.error(e)});
+}
+</script>
+</body></html>

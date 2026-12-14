@@ -1,0 +1,20 @@
+[
+	{"funnel_stage":"1 In plan check","rebuild_track":"EO1 like-for-like","permits":235,"pct_of_track":27.5},
+	{"funnel_stage":"3 Approved, not yet issued","rebuild_track":"EO1 like-for-like","permits":10,"pct_of_track":1.2},
+	{"funnel_stage":"4 Issued (building)","rebuild_track":"EO1 like-for-like","permits":592,"pct_of_track":69.4},
+	{"funnel_stage":"6 Complete","rebuild_track":"EO1 like-for-like","permits":15,"pct_of_track":1.8},
+	{"funnel_stage":"7 Expired or withdrawn","rebuild_track":"EO1 like-for-like","permits":1,"pct_of_track":0.1},
+	{"funnel_stage":"1 In plan check","rebuild_track":"EO8 zoning-compliant","permits":96,"pct_of_track":34.7},
+	{"funnel_stage":"3 Approved, not yet issued","rebuild_track":"EO8 zoning-compliant","permits":4,"pct_of_track":1.4},
+	{"funnel_stage":"4 Issued (building)","rebuild_track":"EO8 zoning-compliant","permits":176,"pct_of_track":63.5},
+	{"funnel_stage":"6 Complete","rebuild_track":"EO8 zoning-compliant","permits":1,"pct_of_track":0.4},
+	{"funnel_stage":"1 In plan check","rebuild_track":"Not EO-eligible","permits":80,"pct_of_track":30.1},
+	{"funnel_stage":"3 Approved, not yet issued","rebuild_track":"Not EO-eligible","permits":3,"pct_of_track":1.1},
+	{"funnel_stage":"4 Issued (building)","rebuild_track":"Not EO-eligible","permits":171,"pct_of_track":64.3},
+	{"funnel_stage":"6 Complete","rebuild_track":"Not EO-eligible","permits":12,"pct_of_track":4.5},
+	{"funnel_stage":"1 In plan check","rebuild_track":"Not stated","permits":51,"pct_of_track":10.1},
+	{"funnel_stage":"2 Corrections requested","rebuild_track":"Not stated","permits":2,"pct_of_track":0.4},
+	{"funnel_stage":"3 Approved, not yet issued","rebuild_track":"Not stated","permits":6,"pct_of_track":1.2},
+	{"funnel_stage":"4 Issued (building)","rebuild_track":"Not stated","permits":390,"pct_of_track":77.4},
+	{"funnel_stage":"6 Complete","rebuild_track":"Not stated","permits":55,"pct_of_track":10.9}
+]

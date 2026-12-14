@@ -1,0 +1,5 @@
+[
+	{"comparison_group":"Citywide before the fire (2022-24)","applications":3097,"issued":1993,"pct_issued":64.4,"p25_days_issued_only":165.0,"median_days_issued_only":293.0,"p75_days_issued_only":530.0,"median_valuation":375000.0},
+	{"comparison_group":"Citywide since the fire (2025+)","applications":2301,"issued":590,"pct_issued":25.6,"p25_days_issued_only":100.0,"median_days_issued_only":146.0,"p75_days_issued_only":229.75,"median_valuation":323642.5},
+	{"comparison_group":"Palisades rebuild (2025+)","applications":1900,"issued":1413,"pct_issued":74.4,"p25_days_issued_only":65.0,"median_days_issued_only":102.0,"p75_days_issued_only":154.0,"median_valuation":600000.0}
+]

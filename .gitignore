@@ -1,0 +1,8 @@
+.venv/
+/data/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+__pycache__/
+.pytest_cache/
+.DS_Store

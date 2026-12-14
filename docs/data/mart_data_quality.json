@@ -1,0 +1,10 @@
+[
+	{"check_name":"Duplicate permit numbers in the submitted extract","failing":0,"total":314642,"pct_failing":0.0},
+	{"check_name":"Duplicate permit numbers in the issued extract","failing":0,"total":427370,"pct_failing":0.0},
+	{"check_name":"Issue date before submitted date","failing":0,"total":503430,"pct_failing":0.0},
+	{"check_name":"Issued status but no issue date","failing":32,"total":503430,"pct_failing":0.01},
+	{"check_name":"Missing or invalid map location","failing":1014,"total":503430,"pct_failing":0.2},
+	{"check_name":"No submitted date (Express over-the-counter permits, by design)","failing":170677,"total":503430,"pct_failing":33.9},
+	{"check_name":"Standard Plan templates at a placeholder address (excluded from home counts)","failing":217,"total":503430,"pct_failing":0.04},
+	{"check_name":"Status blank or unreadable","failing":6,"total":503430,"pct_failing":0.0}
+]

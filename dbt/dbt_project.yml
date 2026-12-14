@@ -1,0 +1,23 @@
+name: palisades_rebuild
+version: "1.0.0"
+config-version: 2
+profile: palisades_rebuild
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  fire_date: "2025-01-07"          # Palisades Fire ignition
+  prefire_start: "2022-01-01"      # pre-fire comparison cohort window
+  prefire_end: "2024-12-31"
+
+models:
+  palisades_rebuild:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
