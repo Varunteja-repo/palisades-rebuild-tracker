@@ -130,7 +130,8 @@ function line(el,series,o){
   const W=el.clientWidth||600,H=o.h||320,L=48,R=o.r||130,T=12,B=30;
   const x=v=>L+(W-L-R)*v/o.xmax,y=v=>T+(H-T-B)*(1-v/o.ymax);
   let s=o.yt.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${esc(o.yf(t))}</text>`).join('');
-  s+=o.xt.map(t=>`<text x="${x(t)}" y="${H-8}" text-anchor="middle">${esc(o.xf(t))}</text>`).join('');
+  let lastX=-1e9;  // skip a tick label that would overlap the previous one on narrow screens
+  s+=o.xt.filter(t=>x(t)-lastX>=40&&(lastX=x(t),true)).map(t=>`<text x="${x(t)}" y="${H-8}" text-anchor="middle">${esc(o.xf(t))}</text>`).join('');
   s+=series.map(d=>{const p=d.pts,e=p[p.length-1];
    return `<polyline fill="none" stroke="${d.c}" stroke-width="2.5"${d.dash?' stroke-dasharray="6 4"':''} points="${p.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' ')}"/><text x="${x(e[0])+6}" y="${y(e[1])+4+(d.dy||0)}" style="fill:${d.c}">${esc(d.name)}</text>`}).join('');
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.setAttribute('height',H);el.innerHTML=s};
@@ -152,7 +153,7 @@ Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild
  $('figs').innerHTML=[
   [reb.pct_issued_180d+'%','of rebuild applications had a permit within 180 days ('+fmt(reb.applications)+' applications)'],
   [pre.pct_issued_180d+'%','of LA homes filed 2022-24 did, and '+post.pct_issued_180d+'% of those filed since the fire'],
-  [(np/ni).toFixed(1)+'×','faster counting issued permits only ('+ni+' vs '+np+' median days), close to Mayor Bass\'s figure'],
+  [(np/ni).toFixed(1)+'×','faster counting issued permits only ('+Math.round(ni)+' vs '+Math.round(np)+' median days), close to Mayor Bass\'s figure'],
   [h.speedup_vs_prefire.toFixed(1)+'×','until half of all applications had a permit ('+reb.median_days+' vs '+pre.median_days+' days); the high end, see below']
  ].map(([b,t])=>`<div><b>${esc(b)}</b>${esc(t)}</div>`).join('');
 
@@ -163,7 +164,7 @@ Promise.all(['analysis','mart_group_summary','mart_rebuild_funnel','mart_rebuild
  ],{xmax:720,ymax:100,yt:[0,25,50,75,100],yf:t=>t+'%',xt:[0,90,180,360,540,720],xf:t=>t+'d',h:340,r:150});
 
  $('naive').innerHTML='<p><b>Issued permits only: '+(np/ni).toFixed(1)+'× faster</b></p>'+rows([
-  {label:'Rebuilds',v:ni,text:ni+' days'},{label:'LA homes 2022-24',v:np,text:np+' days',alt:1}],pre.median_days)
+  {label:'Rebuilds',v:ni,text:Math.round(ni)+' days'},{label:'LA homes 2022-24',v:np,text:Math.round(np)+' days',alt:1}],pre.median_days)
   +'<p><b>Until half of all applications had a permit: '+h.speedup_vs_prefire.toFixed(1)+'× faster</b></p>'+rows([
   {label:'Rebuilds',v:reb.median_days,text:reb.median_days+' days'},{label:'LA homes 2022-24',v:pre.median_days,text:pre.median_days+' days',alt:1}],pre.median_days);
 
