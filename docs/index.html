@@ -99,7 +99,7 @@ ul{padding-left:1.2em}li{max-width:68ch}
   <h2>How it is built</h2>
   <ul>
    <li>Python pulls two LADBS datasets from the City of LA open data portal (Socrata API) into Parquet.</li>
-   <li>dbt on DuckDB cleans, joins and classifies about 500,000 permits into staging, intermediate and mart models, with 27 tests.</li>
+   <li>dbt on DuckDB cleans, joins and classifies about 500,000 permits into staging, intermediate and mart models, with 18 tests.</li>
    <li>statsmodels runs Kaplan-Meier curves, log-rank tests, Cox models, a bootstrap interval and the backtested forecast.</li>
    <li>GitHub Actions refreshes it weekly; this page reads the exported JSON.</li>
   </ul>

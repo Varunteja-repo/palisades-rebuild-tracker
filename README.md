@@ -27,7 +27,7 @@ flowchart LR
   A[data.lacity.org<br/>Socrata API] -->|pipeline/extract.py| B[(Parquet<br/>data/raw)]
   B --> C[dbt staging<br/>type, trim, dedupe]
   C --> D[int_permits<br/>join, classify, survival clock]
-  D --> E[marts<br/>27 dbt tests]
+  D --> E[marts<br/>18 dbt tests]
   E -->|analysis/survival.py| F[analysis.json<br/>findings.md]
   E -->|pipeline/export.py| G[docs/data/*.json<br/>exports/*.csv]
   F --> H[Dashboard]
