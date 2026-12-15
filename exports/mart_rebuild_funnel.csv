@@ -1,16 +1,16 @@
 funnel_stage,rebuild_track,permits,pct_of_track
-1 In plan check,EO1 like-for-like,235,27.5
-"3 Approved, not yet issued",EO1 like-for-like,10,1.2
-4 Issued (building),EO1 like-for-like,592,69.4
-6 Complete,EO1 like-for-like,15,1.8
+1 In plan check,EO1 like-for-like,226,26.5
+"3 Approved, not yet issued",EO1 like-for-like,13,1.5
+4 Issued (building),EO1 like-for-like,597,69.9
+6 Complete,EO1 like-for-like,17,2.0
 7 Expired or withdrawn,EO1 like-for-like,1,0.1
-1 In plan check,EO8 zoning-compliant,96,34.7
-"3 Approved, not yet issued",EO8 zoning-compliant,4,1.4
-4 Issued (building),EO8 zoning-compliant,176,63.5
+1 In plan check,EO8 zoning-compliant,93,33.5
+"3 Approved, not yet issued",EO8 zoning-compliant,3,1.1
+4 Issued (building),EO8 zoning-compliant,181,65.1
 6 Complete,EO8 zoning-compliant,1,0.4
-1 In plan check,Not EO-eligible,80,30.1
-"3 Approved, not yet issued",Not EO-eligible,3,1.1
-4 Issued (building),Not EO-eligible,171,64.3
+1 In plan check,Not EO-eligible,81,30.2
+"3 Approved, not yet issued",Not EO-eligible,2,0.7
+4 Issued (building),Not EO-eligible,173,64.6
 6 Complete,Not EO-eligible,12,4.5
 1 In plan check,Not stated,51,10.1
 2 Corrections requested,Not stated,2,0.4

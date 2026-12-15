@@ -1,9 +1,9 @@
 check_name,failing,total,pct_failing
-Duplicate permit numbers in the submitted extract,0,314642,0.0
-Duplicate permit numbers in the issued extract,0,427370,0.0
-Issue date before submitted date,0,503430,0.0
-Issued status but no issue date,32,503430,0.01
-Missing or invalid map location,1014,503430,0.2
-"No submitted date (Express over-the-counter permits, by design)",170677,503430,33.9
-Standard Plan templates at a placeholder address (excluded from home counts),217,503430,0.04
-Status blank or unreadable,6,503430,0.0
+Duplicate permit numbers in the submitted extract,0,315391,0.0
+Duplicate permit numbers in the issued extract,0,428545,0.0
+Issue date before submitted date,0,504722,0.0
+Issued status but no issue date,32,504722,0.01
+Missing or invalid map location,1015,504722,0.2
+"No submitted date (Express over-the-counter permits, by design)",171219,504722,33.92
+Standard Plan templates at a placeholder address (excluded from home counts),218,504722,0.04
+Status blank or unreadable,6,504722,0.0

@@ -21,6 +21,6 @@
 	{"month":"2026-08-01","applications_submitted":81,"permits_issued":63,"median_days_to_issue":130.0,"cumulative_submitted":1722,"cumulative_issued":1175,"open_pipeline":547},
 	{"month":"2026-09-01","applications_submitted":73,"permits_issued":84,"median_days_to_issue":126.0,"cumulative_submitted":1795,"cumulative_issued":1259,"open_pipeline":536},
 	{"month":"2026-10-01","applications_submitted":42,"permits_issued":87,"median_days_to_issue":142.0,"cumulative_submitted":1837,"cumulative_issued":1346,"open_pipeline":491},
-	{"month":"2026-11-01","applications_submitted":54,"permits_issued":59,"median_days_to_issue":116.0,"cumulative_submitted":1891,"cumulative_issued":1405,"open_pipeline":486},
-	{"month":"2026-12-01","applications_submitted":9,"permits_issued":8,"median_days_to_issue":153.0,"cumulative_submitted":1900,"cumulative_issued":1413,"open_pipeline":487}
+	{"month":"2026-11-01","applications_submitted":55,"permits_issued":59,"median_days_to_issue":116.0,"cumulative_submitted":1892,"cumulative_issued":1405,"open_pipeline":487},
+	{"month":"2026-12-01","applications_submitted":12,"permits_issued":22,"median_days_to_issue":147.0,"cumulative_submitted":1904,"cumulative_issued":1427,"open_pipeline":477}
 ]
